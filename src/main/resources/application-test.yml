@@ -1,0 +1,25 @@
+# Test profile
+spring:
+  cache:
+    type: caffeine
+    caffeine:
+      spec: maximumSize=1000,expireAfterWrite=60s
+
+app:
+  cache:
+    ttl-seconds: 60
+    grid-precision: 0.01
+  rate-limit:
+    requests-per-minute: 1000
+    bucket-cache-size: 1000
+    bucket-expire-minutes: 5
+  open-meteo:
+    base-url: http://localhost:${wiremock.server.port:8089}/v1/forecast
+    timeout-ms: 500
+    retry:
+      max-attempts: 1
+      delay-ms: 50
+
+logging:
+  level:
+    org.example.tempproxyapi: DEBUG

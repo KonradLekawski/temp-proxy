@@ -1,0 +1,30 @@
+# Production profile
+spring:
+  cache:
+    caffeine:
+      spec: maximumSize=50000,expireAfterWrite=${app.cache.ttl-seconds:900}s,recordStats
+
+app:
+  cache:
+    # 15 minutes TTL for production (weather doesn't change rapidly)
+    ttl-seconds: 900
+    grid-precision: 0.05
+  rate-limit:
+    requests-per-minute: 60
+  open-meteo:
+    timeout-ms: 1000
+    retry:
+      max-attempts: 3
+      delay-ms: 200
+
+logging:
+  level:
+    org.example.tempproxyapi: INFO
+    org.springframework.web: WARN
+  pattern:
+    console: '{"timestamp":"%d{ISO8601}","level":"%level","logger":"%logger","requestId":"%X{requestId}","message":"%msg"}%n'
+
+management:
+  endpoint:
+    health:
+      show-details: when_authorized

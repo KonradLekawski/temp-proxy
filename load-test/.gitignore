@@ -1,0 +1,7 @@
+# Load test results
+results/
+*.json
+*.log
+
+# k6 output
+k6-*.json

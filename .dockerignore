@@ -1,0 +1,49 @@
+# Git
+.git
+.gitignore
+.gitattributes
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Documentation
+*.md
+docs/
+
+# Private files
+.private/
+
+# Build artifacts
+build/
+out/
+.gradle/
+target/
+
+# Test results
+load-test/results/
+test-results/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Kubernetes manifests (not needed in container)
+k8s/
+
+# Infrastructure files
+infra/
+
+# Scripts
+scripts/
+
+# Docker files (prevent infinite loop)
+Dockerfile
+docker-compose*.yml
+
+# Makefile
+Makefile
+
+# Load tests
+load-test/

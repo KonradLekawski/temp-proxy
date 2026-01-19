@@ -1,0 +1,13 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: temp-proxy-api-pdb
+  labels:
+    app: temp-proxy-api
+spec:
+  # Ensure at least 1 pod is always available during voluntary disruptions
+  # (node drain, rolling updates, etc.)
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: temp-proxy-api

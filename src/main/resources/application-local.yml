@@ -1,0 +1,21 @@
+# Local development profile
+spring:
+  cache:
+    caffeine:
+      spec: maximumSize=1000,expireAfterWrite=${app.cache.ttl-seconds:60}s,recordStats
+
+app:
+  cache:
+    ttl-seconds: 60
+    grid-precision: 0.01
+  rate-limit:
+    requests-per-minute: 120
+
+logging:
+  level:
+    org.example.tempproxyapi: DEBUG
+
+management:
+  endpoint:
+    health:
+      show-details: always

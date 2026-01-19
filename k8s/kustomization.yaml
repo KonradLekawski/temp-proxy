@@ -1,0 +1,16 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: default
+
+resources:
+  - configmap.yaml
+  - deployment.yaml
+  - service.yaml
+  - hpa.yaml
+  - ingress.yaml
+  - pdb.yaml
+
+commonLabels:
+  app.kubernetes.io/name: temp-proxy-api
+  app.kubernetes.io/version: "1.0.0"

@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: temp-proxy-api-config
+data:
+  cache.ttl-seconds: "900"
+  cache.grid-precision: "0.05"
+  rate-limit.requests-per-minute: "6000"
+  open-meteo.timeout-ms: "1000"

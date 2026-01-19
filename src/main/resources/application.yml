@@ -1,0 +1,106 @@
+spring:
+  application:
+    name: temp-proxy-api
+  
+  # Cache configuration
+  cache:
+    type: caffeine
+    caffeine:
+      spec: maximumSize=10000,expireAfterWrite=${app.cache.ttl-seconds:60}s,recordStats
+
+# Application configuration
+app:
+  # Open-Meteo client settings
+  open-meteo:
+    base-url: https://api.open-meteo.com/v1/forecast
+    timeout-ms: 1000
+    retry:
+      max-attempts: 2
+      delay-ms: 100
+  
+  # Cache settings
+  cache:
+    ttl-seconds: 60
+    # Grid precision for lat/lon quantization (0.01 to 0.1 degrees)
+    # 0.01° ≈ 1.11 km (lat), 0.1° ≈ 11.13 km (lat)
+    # For lon: depends on latitude (e.g., lat=52°: 0.01° ≈ 0.68 km)
+    grid-precision: 0.01
+  
+  # Rate limiting
+  rate-limit:
+    requests-per-minute: 60
+    bucket-cache-size: 10000      # Max number of client buckets to track
+    bucket-expire-minutes: 5      # Expire inactive buckets after N minutes
+    
+  # Server request timeout
+  request-timeout-ms: 2000
+
+# Server configuration
+server:
+  port: 8080
+  shutdown: graceful
+  tomcat:
+    connection-timeout: 2s
+
+# Resilience4j Circuit Breaker
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        registerHealthIndicator: true
+        slidingWindowType: COUNT_BASED
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        permittedNumberOfCallsInHalfOpenState: 3
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+        waitDurationInOpenState: 30s
+        failureRateThreshold: 50
+        slowCallRateThreshold: 80
+        slowCallDurationThreshold: 1s
+        recordExceptions:
+          - org.example.tempproxyapi.exception.UpstreamException
+          - org.springframework.web.reactive.function.client.WebClientResponseException
+          - java.util.concurrent.TimeoutException
+    instances:
+      openMeteo:
+        baseConfig: default
+  
+  # Enable metrics for Prometheus
+  metrics:
+    enabled: true
+    export:
+      enabled: true
+
+# Actuator / Metrics
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: when_authorized
+      probes:
+        enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+
+# Logging
+logging:
+  level:
+    org.example.tempproxyapi: INFO
+    org.springframework.web: INFO
+  pattern:
+    console: "%d{ISO8601} [%thread] %-5level %logger{36} [%X{requestId}] - %msg%n"
+
+# OpenAPI / Swagger
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: method
